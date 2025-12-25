@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚦 Trafik Levha Tanıma</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚦</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fas fa-traffic-light"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Trafik Levha Tanıma</h1>
+                        <p class="tagline">Yapay Zeka Destekli Görüntü Analiz Sistemi</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-upload"></i> Görsel Yükle</h2>
+                        <p class="section-description">Trafik levhası içeren bir fotoğraf yükleyin</p>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+                        <div class="upload-area" id="uploadArea">
+                            <input type="file" name="file" id="fileInput" class="file-input" 
+                                   accept=".jpg, .jpeg, .png">
+                            
+                            <div class="upload-placeholder">
+                                <div class="upload-icon-large">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="upload-text">
+                                    <h3 id="uploadTitle">Fotoğrafınızı sürükleyip bırakın</h3>
+                                    <p id="uploadSubtitle">veya tıklayarak dosya seçin</p>
+                                </div>
+                                <div class="upload-info">
+                                    <span class="file-types">PNG, JPG, JPEG</span>
+                                    <span class="max-size">(Max. 5MB)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="upload-actions">
+                            <button type="submit" class="btn-upload" id="uploadBtn" disabled>
+                                <i class="fas fa-search"></i>
+                                <span>Analiz Et</span>
+                            </button>
+                        </div>
+                        
+                        <div class="upload-hint">
+                            <i class="fas fa-lightbulb"></i> 
+                            <span>Net ve iyi aydınlatılmış fotoğraflar daha doğru sonuç verir.</span>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            {% if label %}
+            <!-- Results Section -->
+            <section class="results-section">
+                <div class="section-card result-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-line"></i> Analiz Sonuçları</h2>
+                        <p class="section-description">Yapay zeka tarafından tespit edilen trafik levhası</p>
+                    </div>
+                    
+                    <div class="results-content">
+                        <!-- Image Preview -->
+                        <div class="image-preview-wrapper">
+                            <div class="image-container">
+                                <div class="image-header">
+                                    <h3><i class="fas fa-image"></i> Yüklenen Görsel</h3>
+                                </div>
+                                <div class="image-display">
+                                    <img src="{{ image_path }}" alt="Analiz edilen trafik levhası" class="analyzed-image">
+                                    <div class="image-badge">
+                                        <span>AI ANALİZ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prediction Results -->
+                        <div class="prediction-wrapper">
+                            <div class="prediction-container">
+                                <div class="prediction-header">
+                                    <h3><i class="fas fa-search"></i> Tespit Sonucu</h3>
+                                    <div class="confidence-tag">
+                                        <i class="fas fa-bullseye"></i>
+                                        <span>%{{ confidence }} Güven</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="prediction-result">
+                                    <div class="predicted-label">
+                                        <div class="label-icon-large">
+                                            <i class="fas fa-road"></i>
+                                        </div>
+                                        <div class="label-content">
+                                            <h2 class="label-text">{{ label }}</h2>
+                                            <p class="label-subtext">Trafik Levhası Sınıfı</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="confidence-meter">
+                                        <div class="meter-header">
+                                            <span>Tanıma Doğruluk Oranı</span>
+                                            <strong>%{{ confidence }}</strong>
+                                        </div>
+                                        <div class="meter-bar">
+                                            <div class="meter-fill" style="width: {{ confidence }}%;">
+                                                <span class="fill-text">{{ confidence }}%</span>
+                                            </div>
+                                        </div>
+                                        <div class="meter-scale">
+                                            <span>0%</span>
+                                            <span>50%</span>
+                                            <span>100%</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="prediction-actions">
+                                        <a href="/" class="btn-primary">
+                                            <i class="fas fa-redo"></i>
+                                            <span>Yeni Analiz Yap</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endif %}
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h3>Hızlı Analiz</h3>
+                        <p>Yapay zeka ile saniyeler içinde trafik levhası tanıma</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h3>Yüksek Doğruluk</h3>
+                        <p>Gelişmiş algoritmalar ile %95'e varan tanıma başarısı</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>Güvenli</h3>
+                        <p>Yüklenen görseller sunucuda saklanmaz, gizliliğiniz korunur</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <div class="footer-logo">
+                        <i class="fas fa-traffic-light"></i>
+                        <span>TrafikAI</span>
+                    </div>
+                    <p class="footer-text">
+                        Görüntü İşleme ve Yapay Zeka Teknolojileri<br>
+                        Trafik Güvenliği için Akıllı Çözümler
+                    </p>
+                </div>
+                
+                <div class="footer-meta">
+                    <p class="copyright">
+                        &copy; 2025 Trafik Levha Tanıma Sistemi. Tüm hakları saklıdır.
+                    </p>
+                    <p class="academic-note">
+                        Görüntü İşleme Dersi - Final Projesi
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const uploadForm = document.getElementById('uploadForm');
+            const uploadTitle = document.getElementById('uploadTitle');
+            const uploadSubtitle = document.getElementById('uploadSubtitle');
+            
+            let selectedFile = null;
+            
+            // Drag and drop effects
+            ['dragover', 'dragenter'].forEach(event => {
+                uploadArea.addEventListener(event, function(e) {
+                    e.preventDefault();
+                    this.classList.add('dragover');
+                });
+            });
+            
+            ['dragleave', 'dragend'].forEach(event => {
+                uploadArea.addEventListener(event, function() {
+                    this.classList.remove('dragover');
+                });
+            });
+            
+            // Handle file drop
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileSelection(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // Click to upload
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // File selected via input
+            fileInput.addEventListener('change', function() {
+                if (this.files.length) {
+                    handleFileSelection(this.files[0]);
+                }
+            });
+            
+            // Handle file selection
+            function handleFileSelection(file) {
+                selectedFile = file;
+                
+                // Update UI
+                uploadTitle.textContent = file.name;
+                uploadSubtitle.textContent = formatFileSize(file.size);
+                uploadArea.classList.add('file-selected');
+                
+                // Enable upload button
+                uploadBtn.disabled = false;
+                uploadBtn.classList.add('active');
+                
+                // Show preview if it's an image
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // You could show a preview here if needed
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // Form submission
+            uploadForm.addEventListener('submit', function(e) {
+                if (!selectedFile) {
+                    e.preventDefault();
+                    alert('Lütfen önce bir dosya seçin!');
+                    return false;
+                }
+                
+                // Show loading state
+                uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Analiz Ediliyor...</span>';
+                uploadBtn.disabled = true;
+                
+                // You could add file validation here
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!validTypes.includes(selectedFile.type)) {
+                    e.preventDefault();
+                    alert('Lütfen sadece JPG, JPEG veya PNG formatında dosya yükleyin!');
+                    resetUploadUI();
+                    return false;
+                }
+                
+                // File size check (5MB limit)
+                const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+                if (selectedFile.size > maxSize) {
+                    e.preventDefault();
+                    alert('Dosya boyutu 5MB\'dan büyük olamaz!');
+                    resetUploadUI();
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // Reset upload UI
+            function resetUploadUI() {
+                selectedFile = null;
+                uploadTitle.textContent = 'Fotoğrafınızı sürükleyip bırakın';
+                uploadSubtitle.textContent = 'veya tıklayarak dosya seçin';
+                uploadArea.classList.remove('file-selected');
+                uploadBtn.disabled = true;
+                uploadBtn.classList.remove('active');
+                uploadBtn.innerHTML = '<i class="fas fa-search"></i> <span>Analiz Et</span>';
+                fileInput.value = '';
+            }
+            
+            // Initialize
+            resetUploadUI();
+        });
+    </script>
+</body>
+</html>
